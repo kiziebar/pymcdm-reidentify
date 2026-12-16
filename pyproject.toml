@@ -33,3 +33,6 @@ docs = [
     "recommonmark",
     "pandoc"
 ]
+
+[tool.setuptools.packages.find]
+include = ["pymcdm_reidentify*"]
