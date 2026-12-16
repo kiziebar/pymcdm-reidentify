@@ -1,3 +1,13 @@
+<h1 align="center">
+<img src="https://raw.githubusercontent.com/kiziebar/pymcdm-reidentify/main/branding/logo_text.svg" alt="pymcdm-reidentify" width="300">
+</h1><br>
+
+[![github](https://img.shields.io/badge/github-repo-000.svg?logo=github&labelColor=gray&color=blue)](https://github.com/kiziebar/pymcdm-reidentify)
+[![Version](https://img.shields.io/pypi/v/pymcdm-reidentify)](https://pypi.org/project/pymcdm-reidentify/)
+[![ReadTheDocs](https://img.shields.io/readthedocs/pymcdm-reidentify)](https://pymcdm-reidentify.readthedocs.io/en/latest/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.softx.2024.101960-000.svg?color=blue)](https://doi.org/10.1016/j.softx.2024.101960)
+
 # PyMCDM - Re-identify
 
 Python 3 library for re-identification of multi-criteria models.
