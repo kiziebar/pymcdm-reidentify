@@ -6,7 +6,7 @@ from mealpy.swarm_based.PSO import OriginalPSO
 from pymcdm.methods import COMET, TOPSIS
 from pymcdm.methods.comet_tools import MethodExpert
 from pymcdm_reidentify.methods import SITCOM
-from pymcdm.correlations import spearman
+from pymcdm.correlations import rw, spearman
 
 
 @pytest.fixture
@@ -66,10 +66,19 @@ def test_fitness_with_different_correlation(setup_data):
 
 def test_fit_with_predefined_solution(setup_data):
     model, matrix, rank, cvalues = setup_data
-    predefined_solution = np.random.random(len(model.lb))
+    predefined_solution = np.array([0.9, 0.2, 0.4, 0.2])
     model.method = Mock(return_value=Mock(solution=predefined_solution))
     model.fit(matrix, rank, log_to=None)
-    assert np.allclose(model.model.p, predefined_solution)
+    assert np.allclose(model.model.p, [1, 0, 0.5, 0])
+
+
+def test_fitted_model_has_the_best_fitness(setup_data):
+    _, matrix, rank, cvalues = setup_data
+    stoch = OriginalPSO(epoch=10, pop_size=5)
+    model = SITCOM(stoch.solve, cvalues)
+    model.fit(matrix, rank, log_to=None, seed=0)
+    fitted_rank = model.model.rank(model.model(matrix))
+    assert np.isclose(rw(rank, fitted_rank), stoch.g_best.target.fitness)
 
 
 def test_call_after_fit(setup_data):

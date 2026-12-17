@@ -102,7 +102,28 @@ class SITCOM(StochasticIdentification):
         kwargs_method['n_dims'] = len(self.lb)
 
         agent = self.method(kwargs_method)
-        self.model.p = agent.solution
+        self.p = self._solution_to_preferences(agent.solution)
+        self.model.p = self.p
+
+    @staticmethod
+    def _solution_to_preferences(solution):
+        """ Convert a solution of the optimization method to the preferences of characteristic objects, as in the COMET
+            method: the preferences are evenly distributed in [0, 1] in the order of the values of the solution.
+
+            Parameters
+            ----------
+            solution : ndarray
+                Values assigned to the characteristic objects by the optimization method.
+
+            Returns
+            -------
+            ndarray
+                The preferences of characteristic objects.
+        """
+        unique_values, indexes = np.unique(np.array(solution), return_inverse=True)
+
+        k = len(unique_values)
+        return (np.arange(k) / (k - 1))[indexes]
 
     def fitness(self, solutions, correlation=rw):
         """ Fitness method for finding the preferences of characteristic objects in the COMET model.
@@ -122,12 +143,7 @@ class SITCOM(StochasticIdentification):
                 The correlation value between the reference ranking and the ranking obtained from the COMET method with
                 the identified preferences of characteristic objects.
         """
-        sj = np.array(solutions)
-        unique_values, indexes, counts = np.unique(sj, return_counts=True, return_inverse=True)
-
-        k = len(unique_values)
-        self.p = (np.arange(k) / (k - 1))[indexes]
-
+        self.p = self._solution_to_preferences(solutions)
         self.model.p = self.p
         preference = self.model(self.__x_train)
         rank = self.model.rank(preference)
