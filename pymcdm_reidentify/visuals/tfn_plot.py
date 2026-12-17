@@ -93,7 +93,7 @@ def tfn_plot(tfn,
     ax.set_axisbelow(True)
     ax.set_ylim(0, 1.3)
 
-    ax.set_ylabel('$\mu(x)$')
+    ax.set_ylabel(r'$\mu(x)$')
     ax.set_xlabel('x')
 
     return ax

@@ -127,7 +127,7 @@ def weights_diff_plot(reference,
     ax.set_ylabel(f'Reference weights')
     ax.set_xlabel(f'Obtained weights')
 
-    ax.text(0.77, 0.05, f'$\sum_{{i=1}}^n d_i$={diff:0.5f}', horizontalalignment='center', verticalalignment='bottom',
+    ax.text(0.77, 0.05, rf'$\sum_{{i=1}}^n d_i$={diff:0.5f}', horizontalalignment='center', verticalalignment='bottom',
             fontsize=10, transform=ax.transAxes)
 
     return ax
