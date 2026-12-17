@@ -107,3 +107,10 @@ def test_fitness(setup_data):
     fitness_value = model.fitness(np.array([0.5, 0.5, 0.5, 0.5]))
     assert isinstance(fitness_value, float)
     assert -1 <= fitness_value <= 1
+
+
+def test_trfn_with_cores_on_bounds():
+    x = np.array([0, 0.25, 0.5, 0.75, 1])
+    assert np.allclose(_TRFN(0, 0, 0.5, 1)(x), [1, 1, 1, 0.5, 0])
+    assert np.allclose(_TRFN(0, 0.5, 1, 1)(x), [0, 0.5, 1, 1, 1])
+    assert np.allclose(_TRFN(0, 0, 1, 1)(x), 1)

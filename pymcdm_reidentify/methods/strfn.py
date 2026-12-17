@@ -9,13 +9,13 @@ def _TRFN(a, b, c, d):
     def trfn(x):
         res = np.zeros(x.shape)
 
-        mask = np.logical_and(x >= a, x <= b)
+        mask = np.logical_and(x >= a, x < b)
         res[mask] = (x[mask] - a) / (b - a)
 
-        mask = np.logical_and(x > b, x < c)
+        mask = np.logical_and(x >= b, x <= c)
         res[mask] = 1
 
-        mask = np.logical_and(x >= c, x <= d)
+        mask = np.logical_and(x > c, x <= d)
         res[mask] = (d - x[mask]) / (d - c)
 
         return np.clip(res, 0, 1)
