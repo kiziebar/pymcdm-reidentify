@@ -47,18 +47,20 @@ def test_call(setup_data):
 
 def test_fitness(setup_data):
     model, matrix, rank, weights = setup_data
+    model.fit(matrix, rank, log_to=None)
     solutions = np.random.random(2)
     fitness_value = model.fitness(solutions, correlation=spearman)
     assert isinstance(fitness_value, float)
-    assert 0 <= fitness_value <= 1
+    assert -1 <= fitness_value <= 1
 
 
 def test_fitness_with_different_correlation(setup_data):
     model, matrix, rank, weights = setup_data
+    model.fit(matrix, rank, log_to=None)
     solutions = np.random.random(2)
     fitness_value = model.fitness(solutions, correlation=spearman)
     assert isinstance(fitness_value, float)
-    assert 0 <= fitness_value <= 1
+    assert -1 <= fitness_value <= 1
 
 
 def test_fit_with_predefined_solution(setup_data):
@@ -92,7 +94,7 @@ def test_weights_sum_to_one_after_fit(setup_data):
 
 def test_fitness_normalizes_weights(setup_data):
     model, matrix, rank, weights = setup_data
+    model.fit(matrix, rank, log_to=None)
     unnormalized_weights = np.random.random(2)
-    model.fitness(unnormalized_weights)
     normalized_weights = unnormalized_weights / np.sum(unnormalized_weights)
-    assert np.isclose(np.sum(normalized_weights), 1)
+    assert np.isclose(model.fitness(unnormalized_weights), model.fitness(normalized_weights))

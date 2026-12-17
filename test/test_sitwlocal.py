@@ -47,6 +47,7 @@ def test_call(setup_data):
 
 def test_fitness(setup_data):
     model, matrix, y_train = setup_data
+    model.fit(matrix, y_train, log_to=None)
     solutions = np.random.random(2)
     fitness_value = model.fitness(solutions)
     assert isinstance(fitness_value, float)
@@ -84,7 +85,7 @@ def test_weights_sum_to_one_after_fit(setup_data):
 
 def test_fitness_normalizes_weights(setup_data):
     model, matrix, y_train = setup_data
+    model.fit(matrix, y_train, log_to=None)
     unnormalized_weights = np.random.random(2)
-    model.fitness(unnormalized_weights)
     normalized_weights = unnormalized_weights / np.sum(unnormalized_weights)
-    assert np.isclose(np.sum(normalized_weights), 1)
+    assert np.isclose(model.fitness(unnormalized_weights), model.fitness(normalized_weights))

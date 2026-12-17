@@ -26,8 +26,8 @@ def test_initialization(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     assert model.base is not None
     assert model.weights is not None
-    assert np.array_equal(model.lb, [0, 0])
-    assert np.array_equal(model.ub, [1, 1])
+    assert np.array_equal(model.lb, [0, 0, 0, 0])
+    assert np.array_equal(model.ub, [1, 1, 1, 1])
 
 
 def test_get_fuzzy_numbers(setup_data):
@@ -49,24 +49,25 @@ def test_fit(setup_data):
 def test_call_after_fit(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     model.fit(matrix, rank, log_to=None)
-    optimal_weights = model()
-    assert optimal_weights is not None
-    assert np.isclose(np.sum(optimal_weights), 1)
+    fuzzy_numbers = model()
+    assert len(fuzzy_numbers) == matrix.shape[1]
+    assert all(callable(fn) for fn in fuzzy_numbers)
 
 
 def test_lb_ub_correctness(setup_data):
     model, matrix, rank, weights, bounds = setup_data
-    assert np.all(model.lb == [0, 0])
-    assert np.all(model.ub == [1, 1])
+    assert np.array_equal(model.lb, [0, 0, 0, 0])
+    assert np.array_equal(model.ub, [1, 1, 1, 1])
     assert len(model.lb) == len(model.ub) == 4
 
 
 def test_fit_with_predefined_solution(setup_data):
     model, matrix, rank, weights, bounds = setup_data
-    predefined_solution = np.array([0.4, 0.6, 0.4, 0.6])
+    predefined_solution = np.array([0.6, 0.4, 0.3, 0.7])
     model.method = Mock(return_value=Mock(solution=predefined_solution))
     model.fit(matrix, rank, log_to=None)
-    assert np.allclose(model.weights, predefined_solution[:len(model.weights)] / np.sum(predefined_solution[:len(model.weights)]))
+    assert np.allclose(model.cores, [0.4, 0.6, 0.3, 0.7])  # every pair of cores is sorted
+    assert np.allclose(model.weights, weights)
 
 
 def test_normalization_fuzzy_numbers(setup_data):
@@ -96,13 +97,13 @@ def test_fuzzy_numbers_correctness(setup_data):
 def test_fit_and_call_consistency(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     model.fit(matrix, rank, log_to=None)
-    optimal_weights = model()
-    assert np.isclose(np.sum(optimal_weights), 1)
+    for fn, core1, core2 in zip(model(), model.cores[::2], model.cores[1::2]):
+        assert np.allclose(fn(np.array([(core1 + core2) / 2])), 1)
 
 
-def test_fitness_function_normalizes_solutions(setup_data):
+def test_fitness(setup_data):
     model, matrix, rank, weights, bounds = setup_data
-    unnormalized_solutions = np.array([0.5, 0.5, 0.5, 0.5])
-    fitness_value = model.fitness(unnormalized_solutions)
+    model.fit(matrix, rank, log_to=None)
+    fitness_value = model.fitness(np.array([0.5, 0.5, 0.5, 0.5]))
     assert isinstance(fitness_value, float)
-    assert fitness_value >= 0
+    assert -1 <= fitness_value <= 1

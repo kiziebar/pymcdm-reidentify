@@ -2,7 +2,6 @@ import pytest
 import numpy as np
 from mealpy.swarm_based.PSO import OriginalPSO
 from pymcdm.methods import TOPSIS
-from pymcdm.methods.comet import _TFN
 from pymcdm_reidentify.methods import STFN
 from unittest.mock import Mock
 
@@ -36,10 +35,8 @@ def test_get_fuzzy_numbers(setup_data):
     fuzzy_numbers = model.get_fuzzy_numbers(cores)
     assert len(fuzzy_numbers) == len(cores)
     for fn in fuzzy_numbers:
-        assert isinstance(fn, _TFN)
-        assert fn.a == 0
-        assert fn.m == 0.5
-        assert fn.b == 1
+        assert callable(fn)
+        assert np.allclose(fn(np.array([0, 0.25, 0.5, 0.75, 1])), [0, 0.5, 1, 0.5, 0])
 
 
 def test_fit(setup_data):
@@ -51,9 +48,9 @@ def test_fit(setup_data):
 def test_call_after_fit(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     model.fit(matrix, rank, log_to=None)
-    optimal_weights = model()
-    assert optimal_weights is not None
-    assert np.isclose(np.sum(optimal_weights), 1)
+    fuzzy_numbers = model()
+    assert len(fuzzy_numbers) == matrix.shape[1]
+    assert all(callable(fn) for fn in fuzzy_numbers)
 
 
 def test_lb_ub_correctness(setup_data):
@@ -68,14 +65,16 @@ def test_fit_with_predefined_solution(setup_data):
     predefined_solution = np.array([0.4, 0.6])
     model.method = Mock(return_value=Mock(solution=predefined_solution))
     model.fit(matrix, rank, log_to=None)
-    assert np.allclose(model.weights, predefined_solution / np.sum(predefined_solution))
+    assert np.allclose(model.cores, predefined_solution)
+    assert np.allclose(model.weights, weights)
 
 
 def test_normalization_fuzzy_numbers(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     cores = np.array([0.5, 0.5])
     fuzzy_numbers = model.get_fuzzy_numbers(cores)
-    assert all(isinstance(fn, _TFN) for fn in fuzzy_numbers)
+    normalized = np.array([fn(col) for fn, col in zip(fuzzy_numbers, matrix.T)])
+    assert np.all((normalized >= 0) & (normalized <= 1))
 
 
 def test_weights_sum_to_one_after_fit(setup_data):
@@ -86,24 +85,22 @@ def test_weights_sum_to_one_after_fit(setup_data):
 
 def test_fuzzy_numbers_correctness(setup_data):
     model, matrix, rank, weights, bounds = setup_data
-    cores = np.array([0.5, 0.5])
+    cores = np.array([0.3, 0.6])
     fuzzy_numbers = model.get_fuzzy_numbers(cores)
     for fn, lb, core, ub in zip(fuzzy_numbers, model.lb, cores, model.ub):
-        assert fn.a == lb
-        assert fn.m == core
-        assert fn.b == ub
+        assert np.allclose(fn(np.array([lb, core, ub])), [0, 1, 0])
 
 
 def test_fit_and_call_consistency(setup_data):
     model, matrix, rank, weights, bounds = setup_data
     model.fit(matrix, rank, log_to=None)
-    optimal_weights = model()
-    assert np.isclose(np.sum(optimal_weights), 1)
+    for fn, core in zip(model(), model.cores):
+        assert np.allclose(fn(np.array([core])), 1)
 
 
-def test_fitness_function_normalizes_solutions(setup_data):
+def test_fitness(setup_data):
     model, matrix, rank, weights, bounds = setup_data
-    unnormalized_solutions = np.array([0.5, 0.5])
-    fitness_value = model.fitness(unnormalized_solutions)
+    model.fit(matrix, rank, log_to=None)
+    fitness_value = model.fitness(np.array([0.5, 0.5]))
     assert isinstance(fitness_value, float)
-    assert fitness_value >= 0
+    assert -1 <= fitness_value <= 1

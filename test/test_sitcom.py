@@ -26,7 +26,7 @@ def setup_data():
 
 def test_initialization(setup_data):
     model, matrix, rank, cvalues = setup_data
-    assert model.cvalues == cvalues
+    assert np.array_equal(model.cvalues, cvalues)
     assert len(model.lb) == len(model.ub)
     assert len(model.lb) == len(list(itertools.product(*cvalues)))
     assert model.model is not None
